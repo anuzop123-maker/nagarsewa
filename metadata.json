@@ -1,0 +1,5 @@
+{
+  "name": "NagarSewa",
+  "description": "Digital Citizen Complaint Management System for Godawari Municipality, Lalitpur, Nepal.",
+  "requestFramePermissions": ["geolocation"]
+}

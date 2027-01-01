@@ -1,0 +1,638 @@
+<%- include('../partials/header') %>
+
+<style>
+    .complaint-form-wrap {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .complaint-intro {
+        margin-bottom: 24px;
+    }
+
+    .complaint-intro h1 {
+        margin-bottom: 8px;
+    }
+
+    .complaint-intro p {
+        color: var(--text-muted, #64748b);
+        margin: 0;
+    }
+
+    .form-section {
+        margin-bottom: 25px;
+    }
+
+    .form-section-title {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: var(--text-primary, #172b4d);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        margin-bottom: 17px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-help {
+        display: block;
+        color: var(--text-muted, #64748b);
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .map-panel {
+        border: 1px solid var(--border-color, #dce3ec);
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .map-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .map-toolbar p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted, #64748b);
+    }
+
+    #complaintMap {
+        width: 100%;
+        height: 350px;
+        background: #e8edf2;
+        z-index: 1;
+    }
+
+    .map-coordinates {
+        padding: 12px 14px;
+        font-size: 13px;
+        background: #f8fafc;
+        border-top: 1px solid var(--border-color, #dce3ec);
+        color: #475569;
+    }
+
+    .map-link {
+        display: none;
+        margin-top: 8px;
+    }
+
+    .map-link a {
+        font-weight: 600;
+    }
+
+    .photo-upload-box {
+        border: 1px dashed var(--border-color, #cbd5e1);
+        border-radius: 12px;
+        padding: 18px;
+        background: #f8fafc;
+    }
+
+    .photo-error {
+        display: none;
+        margin-top: 10px;
+        padding: 10px 14px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #991b1b;
+        font-size: 13px;
+    }
+
+    .photo-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .photo-preview {
+        border: 1px solid #dce3ec;
+        border-radius: 9px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .photo-preview img {
+        display: block;
+        width: 100%;
+        height: 130px;
+        object-fit: cover;
+    }
+
+    .photo-preview span {
+        display: block;
+        padding: 7px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+    }
+
+    .location-status {
+        font-size: 13px;
+        color: #475569;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 700px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        #complaintMap {
+            height: 290px;
+        }
+
+        .photo-preview-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions button,
+        .form-actions a {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+<div class="complaint-form-wrap">
+
+    <div class="page-header complaint-intro">
+        <div>
+            <span class="eyebrow">Citizen Services</span>
+            <h1>Submit a Complaint</h1>
+            <p>Report a municipal issue to <%= municipalityName %>.</p>
+        </div>
+    </div>
+
+    <% if (errors && errors.length > 0) { %>
+        <div class="alert alert-danger" role="alert">
+            <strong>Please correct the following:</strong>
+            <ul>
+                <% errors.forEach(function(error) { %>
+                    <li><%= error %></li>
+                <% }); %>
+            </ul>
+        </div>
+    <% } %>
+
+    <div class="card">
+        <div class="card-body">
+
+            <form method="POST" action="<%= appUrl %>/citizen/submit-complaint.php" enctype="multipart/form-data" id="complaintForm">
+                <input type="hidden" name="csrf_token" value="<%= csrfToken() %>">
+
+                <input type="hidden" name="latitude" id="latitude"
+                       value="<%= formData.latitude || '' %>">
+
+                <input type="hidden" name="longitude" id="longitude"
+                       value="<%= formData.longitude || '' %>">
+
+                <div class="form-section">
+                    <h2 class="form-section-title">1. Complaint Information</h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="ward_id">Ward <span aria-hidden="true">*</span></label>
+
+                            <select name="ward_id" id="ward_id" required>
+                                <option value="">Select your ward</option>
+
+                                <% wards.forEach(function(ward) { %>
+                                    <option
+                                        value="<%= ward.id %>"
+                                        <%= String(formData.ward_id) === String(ward.id) ? 'selected' : '' %>
+                                    >
+                                        Ward <%= ward.ward_number %> — <%= ward.ward_name %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category_id">Complaint Category <span aria-hidden="true">*</span></label>
+
+                            <select name="category_id" id="category_id" required>
+                                <option value="">Select a category</option>
+
+                                <% categories.forEach(function(category) { %>
+                                    <option
+                                        value="<%= category.id %>"
+                                        <%= String(formData.category_id) === String(category.id) ? 'selected' : '' %>
+                                    >
+                                        <%= category.category_name %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="title">Complaint Title <span aria-hidden="true">*</span></label>
+
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                maxlength="150"
+                                minlength="5"
+                                value="<%= formData.title || '' %>"
+                                placeholder="Briefly describe the issue"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="description">Complaint Description <span aria-hidden="true">*</span></label>
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="6"
+                                minlength="20"
+                                maxlength="5000"
+                                placeholder="Explain the issue, when you noticed it, and how it affects the community..."
+                                required
+                            ><%= formData.description || '' %></textarea>
+
+                            <span class="form-help">
+                                Provide clear details so the responsible team can understand the issue.
+                            </span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="location">Location Details / Nearby Landmark <span aria-hidden="true">*</span></label>
+
+                            <input
+                                type="text"
+                                id="location"
+                                name="location"
+                                maxlength="255"
+                                value="<%= formData.location || '' %>"
+                                placeholder="Example: Near the local health post, Godawari"
+                                required
+                            >
+
+                            <span class="form-help">
+                                Enter a road name, landmark, neighbourhood, or other useful location description.
+                            </span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="form-section-title">2. Pin the Complaint Location</h2>
+
+                    <div class="map-panel">
+                        <div class="map-toolbar">
+                            <p>Click on the map to mark where the issue is located.</p>
+
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-sm"
+                                id="useCurrentLocation"
+                            >
+                                <span aria-hidden="true">◎</span> Use My Current Location
+                            </button>
+                        </div>
+
+                        <div id="complaintMap" aria-label="Map for selecting complaint location"></div>
+
+                        <div class="map-coordinates">
+                            <div id="coordinateText">No map location selected yet.</div>
+
+                            <div class="map-link" id="googleMapsLink">
+                                <a
+                                    href="#"
+                                    id="openGoogleMaps"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Open selected location in Google Maps
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="form-help">
+                        Selecting a map location is optional. Your browser will ask permission before sharing your current location.
+                    </p>
+
+                    <div class="location-status" id="locationStatus" role="status"></div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="form-section-title">3. Attach Photographs</h2>
+
+                    <div class="photo-upload-box">
+                        <div class="form-group">
+                            <label for="images">Upload Complaint Photographs</label>
+
+                            <input
+                                type="file"
+                                id="images"
+                                name="images[]"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                            >
+
+                            <span class="form-help">
+                                You may attach up to 3 photographs. JPG, PNG, or WEBP only.
+                                Maximum 5 MB per photograph.
+                            </span>
+                        </div>
+
+                        <div class="photo-error" id="photoError" role="alert"></div>
+
+                        <div class="photo-preview-grid" id="photoPreview"></div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="<%= appUrl %>/citizen/dashboard.php" class="btn btn-secondary">Cancel</a>
+
+                    <button type="submit" class="btn btn-primary" id="submitButton">
+                        Submit Complaint
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+>
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const latitudeInput = document.getElementById('latitude');
+    const longitudeInput = document.getElementById('longitude');
+    const coordinateText = document.getElementById('coordinateText');
+    const googleMapsLink = document.getElementById('googleMapsLink');
+    const openGoogleMaps = document.getElementById('openGoogleMaps');
+    const locationStatus = document.getElementById('locationStatus');
+    const currentLocationButton = document.getElementById('useCurrentLocation');
+
+    const defaultLatitude = 27.592;
+    const defaultLongitude = 85.377;
+
+    if (typeof L !== 'undefined') {
+        const map = L.map('complaintMap').setView(
+            [defaultLatitude, defaultLongitude],
+            13
+        );
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker = null;
+
+        function setSelectedLocation(latitude, longitude) {
+            latitude = Number(latitude);
+            longitude = Number(longitude);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude) ||
+                latitude < -90 ||
+                latitude > 90 ||
+                longitude < -180 ||
+                longitude > 180
+            ) {
+                locationStatus.textContent = 'The selected coordinates are invalid.';
+                return;
+            }
+
+            latitudeInput.value = latitude.toFixed(7);
+            longitudeInput.value = longitude.toFixed(7);
+
+            if (marker) {
+                marker.setLatLng([latitude, longitude]);
+            } else {
+                marker = L.marker([latitude, longitude]).addTo(map);
+            }
+
+            coordinateText.textContent =
+                'Selected coordinates: ' +
+                latitude.toFixed(6) + ', ' +
+                longitude.toFixed(6);
+
+            openGoogleMaps.href =
+                'https://www.google.com/maps/search/?api=1&query=' +
+                encodeURIComponent(latitude + ',' + longitude);
+
+            googleMapsLink.style.display = 'block';
+            locationStatus.textContent = 'Location selected successfully.';
+        }
+
+        map.on('click', function (event) {
+            setSelectedLocation(event.latlng.lat, event.latlng.lng);
+        });
+
+        /*
+         * Restore coordinates after a validation error.
+         */
+        if (latitudeInput.value !== '' && longitudeInput.value !== '') {
+            const savedLatitude = Number(latitudeInput.value);
+            const savedLongitude = Number(longitudeInput.value);
+
+            if (
+                Number.isFinite(savedLatitude) &&
+                Number.isFinite(savedLongitude) &&
+                savedLatitude >= -90 &&
+                savedLatitude <= 90 &&
+                savedLongitude >= -180 &&
+                savedLongitude <= 180
+            ) {
+                map.setView([savedLatitude, savedLongitude], 16);
+                setSelectedLocation(savedLatitude, savedLongitude);
+            }
+        }
+
+        /*
+         * Browser geolocation.
+         */
+        currentLocationButton.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                locationStatus.textContent = 'Your browser does not support location sharing.';
+                return;
+            }
+
+            currentLocationButton.disabled = true;
+            currentLocationButton.textContent = 'Finding location...';
+            locationStatus.textContent = 'Waiting for location permission...';
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+
+                    map.setView([latitude, longitude], 17);
+                    setSelectedLocation(latitude, longitude);
+
+                    currentLocationButton.disabled = false;
+                    currentLocationButton.textContent = '◎ Use My Current Location';
+                },
+                function (error) {
+                    let message = 'Could not get your current location.';
+
+                    if (error.code === error.PERMISSION_DENIED) {
+                        message = 'Location permission was denied. You can still select a point on the map.';
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        message = 'Your device could not determine its location.';
+                    } else if (error.code === error.TIMEOUT) {
+                        message = 'Location request timed out. Please try again.';
+                    }
+
+                    locationStatus.textContent = message;
+                    currentLocationButton.disabled = false;
+                    currentLocationButton.textContent = '◎ Use My Current Location';
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 60000
+                }
+            );
+        });
+    }
+
+    /*
+     * Photograph previews and client-side checks (inline error feedback).
+     */
+    const imageInput = document.getElementById('images');
+    const photoPreview = document.getElementById('photoPreview');
+    const photoError = document.getElementById('photoError');
+
+    const maxFiles = 3;
+    const maxFileSize = 5 * 1024 * 1024;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    let previewUrls = [];
+
+    function showPhotoError(message) {
+        photoError.textContent = message;
+        photoError.style.display = 'block';
+    }
+
+    function clearPhotoError() {
+        photoError.textContent = '';
+        photoError.style.display = 'none';
+    }
+
+    imageInput.addEventListener('change', function () {
+        previewUrls.forEach(function (url) {
+            URL.revokeObjectURL(url);
+        });
+
+        previewUrls = [];
+        photoPreview.innerHTML = '';
+        clearPhotoError();
+
+        const files = Array.from(imageInput.files);
+
+        if (files.length > maxFiles) {
+            showPhotoError('You can select a maximum of 3 photographs.');
+            imageInput.value = '';
+            return;
+        }
+
+        for (const file of files) {
+            if (!allowedTypes.includes(file.type)) {
+                showPhotoError('Only JPG, PNG, and WEBP photographs are allowed.');
+                imageInput.value = '';
+                photoPreview.innerHTML = '';
+                return;
+            }
+
+            if (file.size > maxFileSize) {
+                showPhotoError('Each photograph must be smaller than 5 MB.');
+                imageInput.value = '';
+                photoPreview.innerHTML = '';
+                return;
+            }
+        }
+
+        files.forEach(function (file) {
+            const previewUrl = URL.createObjectURL(file);
+            previewUrls.push(previewUrl);
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'photo-preview';
+
+            const image = document.createElement('img');
+            image.src = previewUrl;
+            image.alt = 'Selected complaint photograph';
+
+            const name = document.createElement('span');
+            name.textContent = file.name;
+
+            wrapper.appendChild(image);
+            wrapper.appendChild(name);
+            photoPreview.appendChild(wrapper);
+        });
+    });
+
+    window.addEventListener('beforeunload', function () {
+        previewUrls.forEach(function (url) {
+            URL.revokeObjectURL(url);
+        });
+    });
+});
+</script>
+
+<%- include('../partials/footer') %>

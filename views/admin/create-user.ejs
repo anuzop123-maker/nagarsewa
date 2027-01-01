@@ -1,0 +1,205 @@
+<%- include('../partials/header') %>
+
+<section class="content-section">
+
+    <div class="card">
+
+        <h2>Create Staff Account</h2>
+
+        <p>
+            Create login accounts for ward officers and department staff.
+        </p>
+
+        <% if (error) { %>
+
+            <div class="alert alert-error">
+                <%= error %>
+            </div>
+
+        <% } %>
+
+        <% if (success) { %>
+
+            <div class="alert alert-success">
+                <%= success %>
+            </div>
+
+        <% } %>
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<%= csrfToken() %>"
+            >
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input
+                    type="text"
+                    id="full_name"
+                    name="full_name"
+                    class="form-control"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-control"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    class="form-control"
+                    maxlength="20"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input
+                    type="text"
+                    id="address"
+                    name="address"
+                    class="form-control"
+                    maxlength="255"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="role">Account Role</label>
+                <select
+                    id="role"
+                    name="role"
+                    class="form-control"
+                    required
+                >
+                    <option value="">Select Role</option>
+                    <option value="ward_officer">Ward Officer</option>
+                    <option value="department_staff">Department Staff</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="ward-group">
+                <label for="ward_id">Assigned Ward</label>
+
+                <select
+                    id="ward_id"
+                    name="ward_id"
+                    class="form-control"
+                >
+                    <option value="">Select Ward</option>
+
+                    <% wards.forEach(function (ward) { %>
+                        <option value="<%= Number(ward.id) %>">
+                            Ward <%= Number(ward.ward_number) %> - <%= ward.ward_name %>
+                        </option>
+                    <% }); %>
+
+                </select>
+            </div>
+
+            <div class="form-group" id="department-group">
+                <label for="department_id">Assigned Department</label>
+
+                <select
+                    id="department_id"
+                    name="department_id"
+                    class="form-control"
+                >
+                    <option value="">Select Department</option>
+
+                    <% departments.forEach(function (department) { %>
+                        <option value="<%= Number(department.id) %>">
+                            <%= department.department_name %>
+                        </option>
+                    <% }); %>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-control"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    class="form-control"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create User Account
+            </button>
+
+            <a
+                href="<%= appUrl %>/admin/users.php"
+                class="btn btn-secondary"
+            >
+                Back to Users
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const roleSelect = document.getElementById('role');
+    const wardGroup = document.getElementById('ward-group');
+    const departmentGroup = document.getElementById('department-group');
+
+    const wardSelect = document.getElementById('ward_id');
+    const departmentSelect = document.getElementById('department_id');
+
+    function updateRoleFields() {
+
+        const role = roleSelect.value;
+
+        wardGroup.hidden = role !== 'ward_officer';
+        departmentGroup.hidden = role !== 'department_staff';
+
+        wardSelect.required = role === 'ward_officer';
+        departmentSelect.required = role === 'department_staff';
+    }
+
+    roleSelect.addEventListener('change', updateRoleFields);
+
+    updateRoleFields();
+});
+</script>
+
+<%- include('../partials/footer') %>

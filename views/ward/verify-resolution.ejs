@@ -1,0 +1,173 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Ward Management</span>
+        <h1>Verify Resolution</h1>
+        <p>Review the department's completed work and decide whether to close or return the complaint.</p>
+    </div>
+
+    <a
+        href="<%= appUrl %>/ward/complaint-details.php?id=<%= complaint.id %>"
+        class="btn btn-secondary"
+    >
+        Back to Complaint
+    </a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+    <div class="alert alert-danger">
+        <strong>Please correct the following:</strong>
+        <ul>
+            <% errors.forEach(function(error) { %>
+                <li><%= error %></li>
+            <% }); %>
+        </ul>
+    </div>
+<% } %>
+
+<div class="content-grid">
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h2>Complaint Information</h2>
+                <p>Review the complaint before making a decision.</p>
+            </div>
+
+            <span class="status-badge status-resolved">
+                Resolved
+            </span>
+        </div>
+
+        <div class="detail-list">
+
+            <div class="detail-item">
+                <span>Complaint Number</span>
+                <strong><%= complaint.complaint_number %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Title</span>
+                <strong><%= complaint.title %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Category</span>
+                <strong><%= complaint.category_name || 'Not specified' %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Location</span>
+                <strong><%= complaint.location %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Department</span>
+                <strong><%= complaint.department_name || 'Not specified' %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Assigned Staff</span>
+                <strong><%= complaint.staff_name || 'Not individually assigned' %></strong>
+            </div>
+
+        </div>
+
+        <div class="description-block">
+            <h3>Citizen's Complaint</h3>
+            <p><%- nl2br(complaint.description) %></p>
+        </div>
+    </section>
+
+    <section class="card">
+
+        <div class="card-header">
+            <div>
+                <h2>Resolution Verification</h2>
+                <p>Record the ward office's decision.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="<%= appUrl %>/ward/verify-resolution.php?id=<%= complaint.id %>"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<%= csrfToken() %>"
+            >
+
+            <div class="form-group">
+                <label for="verification_note">
+                    Verification Note <span class="required">*</span>
+                </label>
+
+                <textarea
+                    name="verification_note"
+                    id="verification_note"
+                    class="form-control"
+                    rows="5"
+                    maxlength="1000"
+                    required
+                    placeholder="Describe your verification findings or explain why further work is required..."
+                ><%= verificationNote || '' %></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="action">
+                    Verification Decision <span class="required">*</span>
+                </label>
+
+                <select
+                    name="action"
+                    id="action"
+                    class="form-control"
+                    required
+                >
+                    <option value="">Select an action</option>
+
+                    <option
+                        value="close"
+                        <%= action === 'close' ? 'selected' : '' %>
+                    >
+                        Accept Resolution and Close Complaint
+                    </option>
+
+                    <option
+                        value="return"
+                        <%= action === 'return' ? 'selected' : '' %>
+                    >
+                        Return to Department for Further Work
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+
+                <a
+                    href="<%= appUrl %>/ward/complaint-details.php?id=<%= complaint.id %>"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                    data-confirm="Are you sure you want to submit this verification decision?"
+                >
+                    Submit Verification
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+<%- include('../partials/footer') %>

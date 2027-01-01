@@ -1,0 +1,518 @@
+<%- include('../partials/header') %>
+
+<style>
+    .department-complaint-gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 16px;
+        margin-top: 15px;
+    }
+
+    .department-complaint-gallery a {
+        display: block;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #f8fafc;
+    }
+
+    .department-complaint-gallery img {
+        display: block;
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        transition: transform .2s ease;
+    }
+
+    .department-complaint-gallery a:hover img {
+        transform: scale(1.035);
+    }
+
+    .department-location-card {
+        padding: 19px;
+        margin-top: 20px;
+        border: 1px solid #dbe7f1;
+        border-radius: 10px;
+        background: #f7fbff;
+    }
+
+    .department-location-card h3 {
+        margin: 0 0 9px;
+        color: #174a78;
+    }
+
+    .department-location-card p {
+        margin: 0 0 14px;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .department-map-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 15px;
+        border-radius: 7px;
+        background: #17628a;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .department-map-link:hover {
+        background: #123b63;
+        color: #fff;
+    }
+
+    .department-coordinate-text {
+        display: block;
+        margin-top: 10px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    @media (max-width: 600px) {
+        .department-complaint-gallery {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .department-complaint-gallery img {
+            height: 135px;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Department Management</span>
+        <h1>Complaint Details</h1>
+        <p>
+            Complaint number:
+            <strong><%= complaint.complaint_number %></strong>
+        </p>
+    </div>
+
+    <a href="<%= appUrl %>/department/complaints.php" class="btn btn-secondary">
+        Back to Complaints
+    </a>
+</div>
+
+<% if (error) { %>
+    <div class="alert alert-danger">
+        <%= error %>
+    </div>
+<% } %>
+
+<% if (claimed) { %>
+    <div class="alert alert-success">
+        Complaint successfully claimed.
+    </div>
+<% } %>
+
+<% if (updated) { %>
+    <div class="alert alert-success">
+        Complaint progress updated successfully.
+    </div>
+<% } %>
+
+<!-- Complaint information -->
+
+<div class="card">
+
+    <div class="section-heading">
+        <h2><%= complaint.title %></h2>
+
+        <span class="status status-<%= sanitizeStatusClass(complaint.status) %>">
+            <%= statusLabel(complaint.status) %>
+        </span>
+    </div>
+
+    <div class="detail-grid">
+
+        <div>
+            <span class="muted">Complaint Number</span>
+            <strong><%= complaint.complaint_number %></strong>
+        </div>
+
+        <div>
+            <span class="muted">Category</span>
+            <strong><%= complaint.category_name || 'Uncategorized' %></strong>
+        </div>
+
+        <div>
+            <span class="muted">Priority</span>
+            <strong><%= capitalize(complaint.priority || 'Normal') %></strong>
+        </div>
+
+        <div>
+            <span class="muted">Ward</span>
+            <strong>
+                <%= complaint.ward_number || 'N/A' %>
+                <%= complaint.ward_name || '' %>
+            </strong>
+        </div>
+
+        <div>
+            <span class="muted">Location</span>
+            <strong><%= complaint.location || 'Not provided' %></strong>
+        </div>
+
+        <div>
+            <span class="muted">Submitted</span>
+            <strong>
+                <%= formatDateTime24(complaint.created_at) %>
+            </strong>
+        </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <h3>Complaint Description</h3>
+
+    <p><%- nl2br(complaint.description) %></p>
+
+    <!-- Google Maps location -->
+
+    <div class="department-location-card">
+
+        <h3>Complaint Location on Map</h3>
+
+        <% if (googleMapsUrl) { %>
+
+            <p>
+                <% if (hasCoordinates) { %>
+                    The citizen provided map coordinates for this complaint.
+                <% } else { %>
+                    Exact coordinates were not provided. The map opens a
+                    search based on the written complaint location.
+                <% } %>
+            </p>
+
+            <a
+                href="<%= googleMapsUrl %>"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="department-map-link"
+            >
+                Open Location in Google Maps &rarr;
+            </a>
+
+            <% if (hasCoordinates) { %>
+                <span class="department-coordinate-text">
+                    Latitude: <%= complaint.latitude %>
+                    &nbsp; | &nbsp;
+                    Longitude: <%= complaint.longitude %>
+                </span>
+            <% } %>
+
+        <% } else { %>
+
+            <p>No map location has been provided for this complaint.</p>
+
+        <% } %>
+
+    </div>
+
+    <!-- Complaint photographs -->
+
+    <div class="form-group">
+        <label>Supporting Photographs (<%= (images || []).length %>)</label>
+
+        <% if (images && images.length > 0) { %>
+
+            <div class="department-complaint-gallery">
+
+                <% images.forEach(function(image) { %>
+
+                    <% const imageUrl = appUrl + '/' + image.image_path; %>
+
+                    <a
+                        href="<%= imageUrl %>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open complaint photograph"
+                    >
+                        <img
+                            src="<%= imageUrl %>"
+                            alt="Complaint supporting photograph"
+                            loading="lazy"
+                        >
+                    </a>
+
+                <% }); %>
+
+            </div>
+
+        <% } else { %>
+
+            <p class="muted">
+                No photographs were attached to this complaint.
+            </p>
+
+        <% } %>
+
+    </div>
+
+</div>
+
+<!-- Citizen information -->
+
+<div class="card">
+
+    <h2>Citizen Information</h2>
+
+    <div class="detail-grid">
+
+        <div>
+            <span class="muted">Citizen Name</span>
+            <strong><%= complaint.citizen_name %></strong>
+        </div>
+
+        <div>
+            <span class="muted">Email</span>
+            <strong><%= complaint.citizen_email %></strong>
+        </div>
+
+        <div>
+            <span class="muted">Phone</span>
+            <strong><%= complaint.citizen_phone || 'Not provided' %></strong>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Assignment information -->
+
+<div class="card">
+
+    <h2>Department Assignment</h2>
+
+    <% if (!assignments || assignments.length === 0) { %>
+
+        <div class="empty-state">
+            <p>No assignment records found.</p>
+        </div>
+
+    <% } else { %>
+
+        <% assignments.forEach(function(assignment) { %>
+
+            <div class="detail-grid">
+
+                <div>
+                    <span class="muted">Department</span>
+                    <strong><%= assignment.department_name %></strong>
+                </div>
+
+                <div>
+                    <span class="muted">Assigned Staff</span>
+                    <strong>
+                        <%= assignment.assigned_staff || 'Not assigned' %>
+                    </strong>
+                </div>
+
+                <div>
+                    <span class="muted">Assigned By</span>
+                    <strong>
+                        <%= assignment.assigning_user || 'N/A' %>
+                    </strong>
+                </div>
+
+                <div>
+                    <span class="muted">Assignment Date</span>
+                    <strong>
+                        <%= formatDateTime24(assignment.assigned_at) %>
+                    </strong>
+                </div>
+
+            </div>
+
+            <% if (assignment.assignment_note) { %>
+                <p>
+                    <strong>Assignment Note:</strong>
+                    <%- nl2br(assignment.assignment_note) %>
+                </p>
+            <% } %>
+
+            <div class="divider"></div>
+
+        <% }); %>
+
+    <% } %>
+
+</div>
+
+<!-- Claim complaint -->
+
+<% if (canClaim) { %>
+
+    <div class="card">
+
+        <h2>Claim This Complaint</h2>
+
+        <p>
+            This complaint has not yet been assigned to an individual staff member.
+            You can claim it to begin handling the work.
+        </p>
+
+        <form method="POST" action="<%= appUrl %>/department/complaint-details.php?id=<%= complaint.id %>">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<%= csrfToken() %>"
+            >
+
+            <button
+                type="submit"
+                name="claim_complaint"
+                value="1"
+                class="btn btn-primary"
+            >
+                Claim Complaint
+            </button>
+
+        </form>
+
+    </div>
+
+<% } %>
+
+<!-- Update complaint progress -->
+
+<% if (canUpdate && ['assigned', 'in_progress'].includes(complaint.status)) { %>
+
+    <div class="card">
+
+        <h2>Update Complaint Progress</h2>
+
+        <form method="POST" action="<%= appUrl %>/department/complaint-details.php?id=<%= complaint.id %>">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<%= csrfToken() %>"
+            >
+
+            <div class="form-group">
+
+                <label for="new_status">New Status</label>
+
+                <select
+                    name="new_status"
+                    id="new_status"
+                    class="form-control"
+                    required
+                >
+
+                    <% if (complaint.status === 'assigned') { %>
+
+                        <option value="in_progress">
+                            In Progress
+                        </option>
+
+                    <% } else if (complaint.status === 'in_progress') { %>
+
+                        <option value="resolved">
+                            Resolved
+                        </option>
+
+                    <% } %>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="update_message">Progress Message</label>
+
+                <textarea
+                    name="update_message"
+                    id="update_message"
+                    class="form-control"
+                    rows="4"
+                    maxlength="2000"
+                    required
+                    placeholder="Describe the work completed or resolution details..."
+                ></textarea>
+
+            </div>
+
+            <button
+                type="submit"
+                name="update_status"
+                value="1"
+                class="btn btn-primary"
+            >
+                Save Progress Update
+            </button>
+
+        </form>
+
+    </div>
+
+<% } %>
+
+<!-- Complaint progress history -->
+
+<div class="card">
+
+    <h2>Complaint Progress History</h2>
+
+    <% if (!updates || updates.length === 0) { %>
+
+        <div class="empty-state">
+            <p>No progress updates have been recorded yet.</p>
+        </div>
+
+    <% } else { %>
+
+        <div class="timeline">
+
+            <% updates.forEach(function(update) { %>
+
+                <div class="timeline-item">
+
+                    <strong>
+                        <%= statusLabel(update.new_status || 'Update') %>
+                    </strong>
+
+                    <p>
+                        <%- nl2br(update.update_message) %>
+                    </p>
+
+                    <span class="muted">
+                        By <%= update.updater_name %>
+                        ·
+                        <%= formatDateTime24(update.created_at) %>
+                    </span>
+
+                    <% if (isSafeComplaintImage(update.image_path || '')) { %>
+                        <p>
+                            <a
+                                href="<%= appUrl + '/' + update.image_path %>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                View update attachment
+                            </a>
+                        </p>
+                    <% } %>
+
+                </div>
+
+            <% }); %>
+
+        </div>
+
+    <% } %>
+
+</div>
+
+<%- include('../partials/footer') %>

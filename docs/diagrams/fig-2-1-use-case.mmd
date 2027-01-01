@@ -1,0 +1,27 @@
+flowchart LR
+    Citizen((Citizen))
+    Ward((Ward Officer))
+    Dept((Department Staff))
+    Admin((Administrator))
+
+    subgraph NagarSewa["NagarSewa System"]
+        UC1([Register Account])
+        UC2([Login / Logout])
+        UC3([Submit Complaint<br/>Photo + GPS Map])
+        UC4([Track Status & Timeline])
+        UC5([Submit Feedback])
+        UC6([View Notifications])
+        UC7([Review Ward Complaints])
+        UC8([Assign to Department])
+        UC9([Verify & Close Resolution])
+        UC10([Claim Assigned Complaint])
+        UC11([Post Progress & Resolve])
+        UC12([Manage Users & Accounts])
+        UC13([View Reports & Analytics])
+        UC14([View Audit Logs])
+    end
+
+    Citizen --> UC1 & UC2 & UC3 & UC4 & UC5 & UC6
+    Ward --> UC2 & UC6 & UC7 & UC8 & UC9
+    Dept --> UC2 & UC6 & UC10 & UC11
+    Admin --> UC2 & UC12 & UC13 & UC14

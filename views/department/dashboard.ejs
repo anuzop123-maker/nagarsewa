@@ -1,0 +1,297 @@
+<%- include('../partials/header') %>
+
+<!-- Welcome section -->
+
+<section class="dashboard-welcome">
+
+    <div>
+
+        <span class="welcome-label">
+            Department Staff Portal
+        </span>
+
+        <h2>
+            Welcome, <%= currentUser || 'Staff Member' %>
+        </h2>
+
+        <p>
+            <%= department.department_name %>
+            · <%= municipalityName %>
+        </p>
+
+    </div>
+
+    <a
+        href="<%= appUrl %>/department/complaints.php"
+        class="btn btn-primary"
+    >
+        View Department Complaints
+    </a>
+
+</section>
+
+<!-- Statistics -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Total Complaints
+        </span>
+
+        <strong class="stat-number">
+            <%= Number(stats.total_complaints || 0) %>
+        </strong>
+
+        <span class="stat-description">
+            Available to you or assigned to you
+        </span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Available to Claim
+        </span>
+
+        <strong class="stat-number">
+            <%= Number(stats.available || 0) %>
+        </strong>
+
+        <span class="stat-description">
+            Awaiting individual assignment
+        </span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Pending
+        </span>
+
+        <strong class="stat-number">
+            <%= Number(stats.pending || 0) %>
+        </strong>
+
+        <span class="stat-description">
+            Awaiting department action
+        </span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            In Progress
+        </span>
+
+        <strong class="stat-number">
+            <%= Number(stats.in_progress || 0) %>
+        </strong>
+
+        <span class="stat-description">
+            Currently being handled
+        </span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Resolved
+        </span>
+
+        <strong class="stat-number">
+            <%= Number(stats.resolved || 0) %>
+        </strong>
+
+        <span class="stat-description">
+            Awaiting ward verification
+        </span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Closed
+        </span>
+
+        <strong class="stat-number">
+            <%= Number(stats.closed || 0) %>
+        </strong>
+
+        <span class="stat-description">
+            Completed complaints
+        </span>
+
+    </div>
+
+</section>
+
+<!-- Recent complaints -->
+
+<section class="card">
+
+    <div class="section-heading">
+
+        <div>
+
+            <h2 class="card-title">
+                Recent Department Complaints
+            </h2>
+
+            <p class="section-description">
+                The latest complaints assigned to you or available for claiming.
+            </p>
+
+        </div>
+
+        <a
+            href="<%= appUrl %>/department/complaints.php"
+            class="text-link"
+        >
+            View all complaints
+        </a>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="data-table">
+
+            <thead>
+
+                <tr>
+                    <th>Complaint Number</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Ward</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assignment</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <% if (recentComplaints && recentComplaints.length > 0) { %>
+
+                    <% recentComplaints.forEach(function(complaint) { %>
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    <%= complaint.complaint_number %>
+                                </strong>
+                            </td>
+
+                            <td>
+                                <%= complaint.title %>
+                            </td>
+
+                            <td>
+                                <%= complaint.category_name || 'Uncategorized' %>
+                            </td>
+
+                            <td>
+
+                                <% if (complaint.ward_number) { %>
+
+                                    Ward <%= complaint.ward_number %>
+
+                                    <% if (complaint.ward_name) { %>
+                                        - <%= complaint.ward_name %>
+                                    <% } %>
+
+                                <% } else { %>
+
+                                    N/A
+
+                                <% } %>
+
+                            </td>
+
+                            <td>
+                                <span class="priority-<%= complaint.priority %>">
+                                    <%= capitalize(complaint.priority) %>
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status status-<%= sanitizeStatusClass(complaint.status) %>">
+                                    <%= statusLabel(complaint.status) %>
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <% if (complaint.assigned_to === null || complaint.assigned_to === undefined) { %>
+
+                                    <span class="muted">
+                                        Available to claim
+                                    </span>
+
+                                <% } else { %>
+
+                                    <span class="muted">
+                                        Assigned to you
+                                    </span>
+
+                                <% } %>
+
+                            </td>
+
+                            <td>
+
+                                <a
+                                    href="<%= appUrl %>/department/complaint-details.php?id=<%= complaint.id %>"
+                                    class="btn btn-sm btn-primary"
+                                >
+                                    View
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    <% }); %>
+
+                <% } else { %>
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            <div class="empty-state">
+
+                                <h3>No complaints available</h3>
+
+                                <p>
+                                    Complaints forwarded to your department
+                                    will appear here.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                <% } %>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<%- include('../partials/footer') %>

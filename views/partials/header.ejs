@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#142b49">
+
+    <title><%= pageTitle %> | <%= appName %></title>
+
+    <link rel="stylesheet" href="<%= appUrl %>/assets/css/app.css">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+
+        <div class="sidebar-brand">
+            <a href="<%= appUrl %>/index.php" class="brand-link">
+                <div class="brand-mark">NS</div>
+
+                <div class="brand-text">
+                    <strong>NagarSewa</strong>
+                    <span><%= municipalityName %></span>
+                </div>
+            </a>
+        </div>
+
+        <div class="sidebar-section-label">
+            MAIN MENU
+        </div>
+
+        <nav class="sidebar-navigation" aria-label="Main navigation">
+
+            <% menuItems.forEach(function(item) { %>
+                <%
+                    const isActive = activePage === item.key;
+                    const linkClass = isActive ? 'sidebar-link active' : 'sidebar-link';
+                %>
+
+                <a
+                    href="<%= appUrl + item.url %>"
+                    class="<%= linkClass %>"
+                    <%- isActive ? 'aria-current="page"' : '' %>
+                >
+                    <span class="sidebar-icon" aria-hidden="true">
+                        <%= item.icon %>
+                    </span>
+
+                    <span class="sidebar-link-label">
+                        <%= item.label %>
+                    </span>
+                </a>
+
+            <% }); %>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-municipality">
+                <span class="municipality-indicator"></span>
+                <div>
+                    <strong><%= municipalityName %></strong>
+                    <small><%= municipalityDistrict %>, Nepal</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Main application area -->
+    <div class="app-main-area">
+
+        <!-- Topbar -->
+        <header class="app-topbar">
+
+            <div class="topbar-left">
+                <button
+                    type="button"
+                    class="sidebar-toggle"
+                    id="sidebarToggle"
+                    aria-label="Toggle navigation"
+                    aria-controls="appSidebar"
+                    aria-expanded="true"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="topbar-page-info">
+                    <span class="topbar-breadcrumb">NagarSewa / Portal</span>
+                    <h1><%= pageTitle %></h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="topbar-user">
+                    <div class="user-avatar">
+                        <%= String(currentUser || 'U').trim().charAt(0).toUpperCase() %>
+                    </div>
+
+                    <div class="user-information">
+                        <strong><%= currentUser %></strong>
+                        <span><%= roleLabel %></span>
+                    </div>
+                </div>
+
+                <form action="<%= appUrl %>/logout.php" method="POST" class="logout-form">
+                    <% if (typeof csrfToken === 'function') { %>
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<%= csrfToken() %>"
+                        >
+                    <% } %>
+
+                    <button type="submit" class="logout-button">
+                        <span aria-hidden="true">↪</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+
+            </div>
+
+        </header>
+
+        <!-- Page content starts here -->
+        <main class="main-content">
+
+            <div class="page-content">

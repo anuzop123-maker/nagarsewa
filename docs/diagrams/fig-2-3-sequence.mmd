@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor C as Citizen
+    participant S as NagarSewa System
+    participant DB as MySQL Database
+    actor W as Ward Officer
+    actor D as Department Staff
+
+    C->>S: Submit Complaint (Title, Photo, GPS)
+    S->>DB: Insert complaint, image, update, audit log
+    DB-->>S: Tracking Number (NS-...)
+    S-->>C: Confirmation & Notification
+
+    W->>S: Review & Assign to Department
+    S->>DB: Insert assignment, update status='assigned', notify
+    S-->>D: New Department Complaint Notification
+
+    D->>S: Claim & Post Progress ('in_progress' → 'resolved')
+    S->>DB: Save complaint_updates & proof photo
+    S-->>C: Status Updated Notification
+    S-->>W: Pending Verification Notification
+
+    W->>S: Verify Resolution & Close
+    S->>DB: Update status='closed', audit log, notify citizen
+    C->>S: Submit Feedback (Rating 1–5 & Comment)
+    S->>DB: Insert feedback record

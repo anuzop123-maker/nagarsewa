@@ -1,0 +1,104 @@
+classDiagram
+    class User {
+        +int id
+        +string full_name
+        +string email
+        +string phone
+        +string password_hash
+        +string role
+        +int ward_id
+        +int department_id
+        +string status
+        +login()
+        +logout()
+    }
+    class Ward {
+        +int id
+        +int ward_number
+        +string ward_name
+        +bool is_active
+    }
+    class Department {
+        +int id
+        +string department_name
+        +bool is_active
+    }
+    class ComplaintCategory {
+        +int id
+        +string category_name
+        +bool is_active
+    }
+    class Complaint {
+        +int id
+        +string complaint_number
+        +int citizen_id
+        +int ward_id
+        +int category_id
+        +string title
+        +string description
+        +string location
+        +decimal latitude
+        +decimal longitude
+        +string priority
+        +string status
+        +submit()
+        +updateStatus()
+    }
+    class ComplaintImage {
+        +int id
+        +int complaint_id
+        +string image_path
+    }
+    class ComplaintAssignment {
+        +int id
+        +int complaint_id
+        +int department_id
+        +int assigned_to
+        +int assigned_by
+        +string assignment_note
+    }
+    class ComplaintUpdate {
+        +int id
+        +int complaint_id
+        +int updated_by
+        +string old_status
+        +string new_status
+        +string update_message
+        +string image_path
+    }
+    class Feedback {
+        +int id
+        +int complaint_id
+        +int citizen_id
+        +int rating
+        +string comment
+    }
+    class Notification {
+        +int id
+        +int user_id
+        +string title
+        +string message
+        +bool is_read
+    }
+    class AuditLog {
+        +int id
+        +int actor_user_id
+        +string action
+        +string entity_type
+        +int entity_id
+        +string details
+        +string ip_address
+    }
+
+    Ward "1" --> "*" User
+    Department "1" --> "*" User
+    Ward "1" --> "*" Complaint
+    ComplaintCategory "1" --> "*" Complaint
+    User "1" --> "*" Complaint : submits
+    Complaint "1" --> "*" ComplaintImage
+    Complaint "1" --> "*" ComplaintAssignment
+    Department "1" --> "*" ComplaintAssignment
+    Complaint "1" --> "*" ComplaintUpdate
+    Complaint "1" --> "0..1" Feedback
+    User "1" --> "*" Notification
+    User "1" --> "*" AuditLog

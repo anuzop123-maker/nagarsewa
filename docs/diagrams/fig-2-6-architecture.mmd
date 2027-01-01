@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Client["Presentation Tier (Browser)"]
+        UI[HTML5 / CSS3 / JavaScript<br/>Leaflet.js + OpenStreetMap]
+    end
+    subgraph Server["Application Tier (Apache / PHP)"]
+        AUTH[Auth, Sessions,<br/>RBAC & CSRF Guard]
+        MOD[4 Role Portals:<br/>Citizen | Ward | Dept | Admin]
+        REP[Analytics, Notifications<br/>& Audit Logger]
+    end
+    subgraph Data["Data Tier"]
+        DB[(MySQL Database<br/>11 Normalized Tables)]
+        FS[(Local Upload Storage<br/>uploads/complaints/)]
+    end
+
+    UI <-->|HTTP/HTTPS Forms| AUTH
+    AUTH --> MOD --> REP
+    MOD <-->|mysqli Prepared Statements| DB
+    MOD <-->|Validated Image Files| FS

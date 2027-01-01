@@ -1,0 +1,17 @@
+flowchart TD
+    S((Start)) --> L[Citizen Registers / Logs In]
+    L --> C[Submit Complaint<br/>Category, Priority, Photo, GPS]
+    C --> ST[Status: submitted]
+    ST --> WR[Ward Officer Reviews<br/>Ward-Scoped Complaint]
+    WR --> D1{Valid Issue?}
+    D1 -- No --> REJ[Status: rejected<br/>Notify Citizen]
+    D1 -- Yes --> ASS[Assign to Department + Note<br/>Status: assigned]
+    ASS --> CL[Department Staff Claims<br/>Complaint]
+    CL --> IP[Work on Field Issue<br/>Status: in_progress + Updates]
+    IP --> RES[Mark Complete + Proof Photo<br/>Status: resolved]
+    RES --> VER{Ward Officer<br/>Verifies Work?}
+    VER -- Needs Rework --> IP
+    VER -- Approved --> CLO[Status: closed<br/>Notify Citizen]
+    CLO --> FB[Citizen Submits<br/>1–5 Rating & Comment]
+    REJ --> E((End))
+    FB --> E

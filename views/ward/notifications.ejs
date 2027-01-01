@@ -1,0 +1,626 @@
+<%- include('../partials/header') %>
+
+<style>
+    .ward-notifications-page {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .ward-notifications-intro {
+        padding: 28px 30px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        border-radius: 11px;
+        background: linear-gradient(120deg, #123b63, #17628a);
+        color: #ffffff;
+    }
+
+    .ward-notifications-eyebrow {
+        display: block;
+        margin-bottom: 9px;
+        color: #c5e3f6;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
+    }
+
+    .ward-notifications-intro h1 {
+        margin: 0 0 8px;
+        color: #ffffff;
+        font-size: 25px;
+    }
+
+    .ward-notifications-intro p {
+        max-width: 650px;
+        margin: 0;
+        color: #e0edf6;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .ward-notification-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .ward-notification-stat {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(15, 35, 60, 0.035);
+    }
+
+    .ward-notification-stat-icon {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 9px;
+        background: #edf4fa;
+        color: #174a78;
+        font-size: 19px;
+    }
+
+    .ward-notification-stat-label {
+        margin: 0 0 7px;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .ward-notification-stat-value {
+        margin: 0;
+        color: #172b43;
+        font-size: 25px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .ward-notifications-card {
+        padding: 25px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(15, 35, 60, 0.035);
+    }
+
+    .ward-notifications-heading {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .ward-notifications-heading h2 {
+        margin: 0 0 6px;
+        color: #172b43;
+        font-size: 19px;
+    }
+
+    .ward-notifications-heading p {
+        margin: 0;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .ward-notification-count {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .ward-notification-alert {
+        padding: 13px 16px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .ward-notification-alert.error {
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .ward-notification-alert.success {
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
+    }
+
+    .ward-notification-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 18px;
+    }
+
+    .ward-notification-mark-all {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 15px;
+        border: 1px solid #d5e0eb;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #174a78;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .ward-notification-mark-all:hover {
+        background: #f1f6fb;
+    }
+
+    .ward-notification-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ward-notification-item {
+        padding: 19px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #ffffff;
+        transition: background 0.2s, border-color 0.2s;
+    }
+
+    .ward-notification-item.unread {
+        border-left: 4px solid #17628a;
+        background: #f7fbff;
+    }
+
+    .ward-notification-item:hover {
+        border-color: #cbd5e1;
+    }
+
+    .ward-notification-content {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .ward-notification-title-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 8px;
+    }
+
+    .ward-notification-title {
+        margin: 0;
+        color: #172b43;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.5;
+    }
+
+    .ward-notification-new {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 20px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .ward-notification-message {
+        margin: 0 0 11px;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .ward-notification-date {
+        color: #94a3b8;
+        font-size: 11px;
+    }
+
+    .ward-notification-form {
+        flex-shrink: 0;
+    }
+
+    .ward-notification-mark-button {
+        padding: 9px 12px;
+        border: 1px solid #d5e0eb;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #174a78;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .ward-notification-mark-button:hover {
+        background: #edf4fa;
+    }
+
+    .ward-notification-empty {
+        padding: 48px 20px;
+        text-align: center;
+    }
+
+    .ward-notification-empty-icon {
+        width: 62px;
+        height: 62px;
+        margin: 0 auto 17px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #edf4fa;
+        color: #174a78;
+        font-size: 26px;
+    }
+
+    .ward-notification-empty h3 {
+        margin: 0 0 9px;
+        color: #172b43;
+        font-size: 18px;
+    }
+
+    .ward-notification-empty p {
+        max-width: 420px;
+        margin: 0 auto;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .ward-notification-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 23px;
+    }
+
+    .ward-notification-pagination a,
+    .ward-notification-pagination span {
+        min-width: 36px;
+        padding: 9px 11px;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .ward-notification-pagination a:hover {
+        background: #f1f6fb;
+        color: #174a78;
+    }
+
+    .ward-notification-pagination .current {
+        border-color: #174a78;
+        background: #174a78;
+        color: #ffffff;
+    }
+
+    .ward-notification-pagination .disabled {
+        color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    @media (max-width: 650px) {
+        .ward-notifications-intro {
+            padding: 23px 19px;
+        }
+
+        .ward-notifications-intro h1 {
+            font-size: 21px;
+        }
+
+        .ward-notifications-card {
+            padding: 19px 14px;
+        }
+
+        .ward-notification-item {
+            flex-direction: column;
+            padding: 16px;
+        }
+
+        .ward-notification-form {
+            width: 100%;
+        }
+
+        .ward-notification-mark-button {
+            width: 100%;
+        }
+
+        .ward-notifications-heading {
+            align-items: flex-start;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .ward-notification-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="ward-notifications-page">
+
+    <section class="ward-notifications-intro">
+        <div>
+            <span class="ward-notifications-eyebrow">
+                NAGARSEWA · WARD SERVICES
+            </span>
+
+            <h1>Notifications</h1>
+
+            <p>
+                Stay informed about complaint assignments, citizen updates,
+                resolution requests, and other municipal activities.
+            </p>
+        </div>
+    </section>
+
+    <section class="ward-notification-stats">
+
+        <div class="ward-notification-stat">
+            <div class="ward-notification-stat-icon" aria-hidden="true">▤</div>
+            <div>
+                <p class="ward-notification-stat-label">Total Notifications</p>
+                <h2 class="ward-notification-stat-value">
+                    <%= Number(totalNotifications || 0).toLocaleString() %>
+                </h2>
+            </div>
+        </div>
+
+        <div class="ward-notification-stat">
+            <div class="ward-notification-stat-icon" aria-hidden="true">●</div>
+            <div>
+                <p class="ward-notification-stat-label">Unread Notifications</p>
+                <h2 class="ward-notification-stat-value">
+                    <%= Number(unreadCount || 0).toLocaleString() %>
+                </h2>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="ward-notifications-card">
+
+        <div class="ward-notifications-heading">
+            <div>
+                <h2>Your Notifications</h2>
+                <p>Latest updates and alerts for your ward account.</p>
+            </div>
+
+            <span class="ward-notification-count">
+                <%= Number(unreadCount || 0).toLocaleString() %> unread
+            </span>
+        </div>
+
+        <% if (error) { %>
+            <div class="ward-notification-alert error" role="alert">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <% if (success) { %>
+            <div class="ward-notification-alert success" role="status">
+                <%= success %>
+            </div>
+        <% } %>
+
+        <% if (unreadCount > 0) { %>
+
+            <div class="ward-notification-actions">
+                <form method="POST" action="<%= appUrl %>/ward/notifications.php">
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<%= csrfToken() %>"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="action"
+                        value="mark_all_read"
+                    >
+
+                    <button
+                        type="submit"
+                        class="ward-notification-mark-all"
+                    >
+                        Mark All as Read
+                    </button>
+                </form>
+            </div>
+
+        <% } %>
+
+        <% if (notifications && notifications.length > 0) { %>
+
+            <div class="ward-notification-list">
+
+                <% notifications.forEach(function(notification) { %>
+                    <%
+                        const isUnread = Number(notification.is_read || 0) === 0;
+                        const displayDate = formatDateTime(notification.created_at) || 'Date unavailable';
+                    %>
+
+                    <article class="ward-notification-item<%= isUnread ? ' unread' : '' %>">
+
+                        <div class="ward-notification-content">
+
+                            <div class="ward-notification-title-row">
+
+                                <h3 class="ward-notification-title">
+                                    <%= notification.title || 'Notification' %>
+                                </h3>
+
+                                <% if (isUnread) { %>
+                                    <span class="ward-notification-new">
+                                        NEW
+                                    </span>
+                                <% } %>
+
+                            </div>
+
+                            <p class="ward-notification-message">
+                                <%- nl2br(notification.message || '') %>
+                            </p>
+
+                            <span class="ward-notification-date">
+                                <%= displayDate %>
+                            </span>
+
+                        </div>
+
+                        <% if (isUnread) { %>
+
+                            <form
+                                method="POST"
+                                action="<%= appUrl %>/ward/notifications.php"
+                                class="ward-notification-form"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<%= csrfToken() %>"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="action"
+                                    value="mark_read"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="notification_id"
+                                    value="<%= notification.id %>"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="ward-notification-mark-button"
+                                >
+                                    Mark as Read
+                                </button>
+                            </form>
+
+                        <% } %>
+
+                    </article>
+
+                <% }); %>
+
+            </div>
+
+            <% if (totalPages > 1) { %>
+
+                <nav
+                    class="ward-notification-pagination"
+                    aria-label="Notification pages"
+                >
+
+                    <% if (page > 1) { %>
+
+                        <a href="?page=<%= page - 1 %>">
+                            Previous
+                        </a>
+
+                    <% } else { %>
+
+                        <span class="disabled">Previous</span>
+
+                    <% } %>
+
+                    <%
+                        const startPage = Math.max(1, page - 2);
+                        const endPage = Math.min(totalPages, page + 2);
+                    %>
+
+                    <% for (let pageNumber = startPage; pageNumber <= endPage; pageNumber++) { %>
+
+                        <% if (pageNumber === page) { %>
+
+                            <span class="current" aria-current="page">
+                                <%= pageNumber %>
+                            </span>
+
+                        <% } else { %>
+
+                            <a href="?page=<%= pageNumber %>">
+                                <%= pageNumber %>
+                            </a>
+
+                        <% } %>
+
+                    <% } %>
+
+                    <% if (page < totalPages) { %>
+
+                        <a href="?page=<%= page + 1 %>">
+                            Next
+                        </a>
+
+                    <% } else { %>
+
+                        <span class="disabled">Next</span>
+
+                    <% } %>
+
+                </nav>
+
+            <% } %>
+
+        <% } else { %>
+
+            <div class="ward-notification-empty">
+
+                <div class="ward-notification-empty-icon" aria-hidden="true">
+                    ♧
+                </div>
+
+                <h3>No Notifications Yet</h3>
+
+                <p>
+                    Notifications will appear here when complaint activities
+                    or municipal updates require your attention.
+                </p>
+
+            </div>
+
+        <% } %>
+
+    </section>
+
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,248 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+
+    <div>
+        <span class="eyebrow">Department Staff Portal</span>
+
+        <h1>Notifications</h1>
+
+        <p class="muted">
+            Complaint assignments and important department updates.
+        </p>
+    </div>
+
+</div>
+
+<% if (error) { %>
+
+    <div class="alert alert-error">
+        <%= error %>
+    </div>
+
+<% } %>
+
+<% if (success) { %>
+
+    <div class="alert alert-success">
+        <%= success %>
+    </div>
+
+<% } %>
+
+<!-- Notification statistics -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Total Notifications
+        </span>
+
+        <strong class="stat-number">
+            <%= totalNotifications %>
+        </strong>
+
+        <span class="stat-description">
+            All received notifications
+        </span>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-label">
+            Unread Notifications
+        </span>
+
+        <strong class="stat-number">
+            <%= unreadCount %>
+        </strong>
+
+        <span class="stat-description">
+            Notifications requiring attention
+        </span>
+
+    </div>
+
+</div>
+
+<!-- Notification list -->
+
+<div class="card">
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Notification History</h2>
+
+            <p class="muted">
+                Your latest department notifications.
+            </p>
+        </div>
+
+        <% if (unreadCount > 0) { %>
+
+            <form method="POST" action="<%= appUrl %>/department/notifications.php">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<%= csrfToken() %>"
+                >
+
+                <input
+                    type="hidden"
+                    name="action"
+                    value="mark_all_read"
+                >
+
+                <button
+                    type="submit"
+                    class="btn btn-secondary"
+                >
+                    Mark All as Read
+                </button>
+
+            </form>
+
+        <% } %>
+
+    </div>
+
+    <% if (!notifications || notifications.length === 0) { %>
+
+        <div class="empty-state">
+
+            <h3>No notifications yet</h3>
+
+            <p>
+                Notifications will appear here when complaint activities
+                or department updates require your attention.
+            </p>
+
+        </div>
+
+    <% } else { %>
+
+        <div class="notification-list">
+
+            <% notifications.forEach(function(notification) { %>
+
+                <article class="card notification-card">
+
+                    <div class="notification-content">
+
+                        <div class="section-heading">
+
+                            <h3>
+                                <%= notification.title %>
+                            </h3>
+
+                            <% if (Number(notification.is_read) === 0) { %>
+
+                                <span class="badge">
+                                    New
+                                </span>
+
+                            <% } else { %>
+
+                                <span class="muted">
+                                    Read
+                                </span>
+
+                            <% } %>
+
+                        </div>
+
+                        <p>
+                            <%- nl2br(notification.message) %>
+                        </p>
+
+                        <small class="muted">
+                            <%= formatDateTime(notification.created_at) %>
+                        </small>
+
+                    </div>
+
+                    <% if (Number(notification.is_read) === 0) { %>
+
+                        <form method="POST" action="<%= appUrl %>/department/notifications.php">
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<%= csrfToken() %>"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="action"
+                                value="mark_read"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="notification_id"
+                                value="<%= notification.id %>"
+                            >
+
+                            <button
+                                type="submit"
+                                class="btn btn-secondary"
+                            >
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                    <% } %>
+
+                </article>
+
+            <% }); %>
+
+        </div>
+
+        <!-- Pagination -->
+
+        <% if (totalPages > 1) { %>
+
+            <div class="pagination">
+
+                <% if (page > 1) { %>
+
+                    <a
+                        href="?page=<%= page - 1 %>"
+                        class="btn btn-secondary"
+                    >
+                        Previous
+                    </a>
+
+                <% } %>
+
+                <span class="muted">
+                    Page <%= page %> of <%= totalPages %>
+                </span>
+
+                <% if (page < totalPages) { %>
+
+                    <a
+                        href="?page=<%= page + 1 %>"
+                        class="btn btn-secondary"
+                    >
+                        Next
+                    </a>
+
+                <% } %>
+
+            </div>
+
+        <% } %>
+
+    <% } %>
+
+</div>
+
+<%- include('../partials/footer') %>

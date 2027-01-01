@@ -1,0 +1,197 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+    <div>
+        <h2>User Management</h2>
+        <p>View and manage NagarSewa accounts across Godawari Municipality.</p>
+    </div>
+
+    <a href="<%= appUrl %>/admin/create-user.php" class="btn btn-primary">
+        + Create New User
+    </a>
+</div>
+
+<!-- User statistics -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-label">Total Users</span>
+        <strong class="stat-value">
+            <%= Number(userStats.total_users || 0).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">All registered accounts</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Citizens</span>
+        <strong class="stat-value">
+            <%= Number(userStats.citizens || 0).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">Citizen accounts</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Ward Officers</span>
+        <strong class="stat-value">
+            <%= Number(userStats.ward_officers || 0).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">Ward administration accounts</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Department Staff</span>
+        <strong class="stat-value">
+            <%= Number(userStats.department_staff || 0).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">Department accounts</span>
+    </div>
+
+</div>
+
+<!-- Search and filters -->
+<div class="section-heading">
+    <div>
+        <h3>Registered Accounts</h3>
+        <p>Search users or filter the list by account role.</p>
+    </div>
+</div>
+
+<form method="GET" action="" class="filter-bar">
+
+    <div class="filter-group">
+        <label for="search">Search Users</label>
+        <input
+            type="search"
+            id="search"
+            name="search"
+            value="<%= search %>"
+            placeholder="Name, email or phone number"
+        >
+    </div>
+
+    <div class="filter-group">
+        <label for="role">Account Role</label>
+        <select id="role" name="role">
+            <option value="">All Roles</option>
+
+            <% allowedRoles.forEach(function (roleOption) { %>
+                <option
+                    value="<%= roleOption %>"
+                    <%= role === roleOption ? 'selected' : '' %>
+                >
+                    <%= statusLabel(roleOption) %>
+                </option>
+            <% }); %>
+
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Apply Filters
+    </button>
+
+    <a href="<%= appUrl %>/admin/users.php" class="btn btn-secondary">
+        Reset
+    </a>
+
+</form>
+
+<!-- User table -->
+<div class="table-container">
+
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Contact Information</th>
+                <th>Role</th>
+                <th>Ward</th>
+                <th>Department ID</th>
+                <th>Account Status</th>
+                <th>Registered</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        <% if (users.length > 0) { %>
+
+            <% users.forEach(function (user) { %>
+                <%
+                    const roleText = statusLabel(user.role);
+                    const statusText = capitalize(user.status || 'Unknown');
+                    let statusBadgeClass = 'badge';
+                    if (statusText.toLowerCase() === 'active') {
+                        statusBadgeClass += ' badge-resolved';
+                    } else if (statusText.toLowerCase() === 'inactive') {
+                        statusBadgeClass += ' badge-rejected';
+                    }
+                %>
+
+                <tr>
+                    <td>
+                        <strong><%= user.full_name %></strong>
+                        <br>
+                        <span class="form-help">
+                            User ID: <%= Number(user.id) %>
+                        </span>
+                    </td>
+
+                    <td>
+                        <%= user.email %>
+
+                        <% if (user.phone) { %>
+                            <br>
+                            <span class="form-help">
+                                <%= user.phone %>
+                            </span>
+                        <% } %>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-assigned">
+                            <%= roleText %>
+                        </span>
+                    </td>
+
+                    <td>
+                        <%= user.ward_id !== null && user.ward_id !== undefined
+                            ? 'Ward ' + Number(user.ward_id)
+                            : '—' %>
+                    </td>
+
+                    <td>
+                        <%= user.department_id !== null && user.department_id !== undefined
+                            ? Number(user.department_id)
+                            : '—' %>
+                    </td>
+
+                    <td>
+                        <span class="<%= statusBadgeClass %>">
+                            <%= statusText %>
+                        </span>
+                    </td>
+
+                    <td>
+                        <%= user.created_at ? formatDateShort(user.created_at) : '—' %>
+                    </td>
+                </tr>
+
+            <% }); %>
+
+        <% } else { %>
+
+            <tr>
+                <td colspan="7" class="table-empty">
+                    No user accounts found matching your search.
+                </td>
+            </tr>
+
+        <% } %>
+
+        </tbody>
+    </table>
+
+</div>
+
+<%- include('../partials/footer') %>

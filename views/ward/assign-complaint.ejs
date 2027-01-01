@@ -1,0 +1,215 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Ward Management</span>
+        <h1>Assign Complaint</h1>
+        <p>Forward this complaint to the appropriate municipal department.</p>
+    </div>
+
+    <a
+        href="<%= appUrl %>/ward/complaint-details.php?id=<%= complaint.id %>"
+        class="btn btn-secondary"
+    >
+        Back to Complaint
+    </a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+    <div class="alert alert-danger">
+        <strong>Please correct the following:</strong>
+
+        <ul>
+            <% errors.forEach(function(error) { %>
+                <li><%= error %></li>
+            <% }); %>
+        </ul>
+    </div>
+<% } %>
+
+<div class="content-grid">
+
+    <!-- Complaint information -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <div>
+                <h2>Complaint Information</h2>
+                <p>Review the complaint before forwarding it.</p>
+            </div>
+
+            <span class="status-badge status-<%= String(complaint.status || '').replace(/_/g, '-') %>">
+                <%= statusLabel(complaint.status) %>
+            </span>
+        </div>
+
+        <div class="detail-list">
+
+            <div class="detail-item">
+                <span>Complaint Number</span>
+                <strong><%= complaint.complaint_number %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Complaint Title</span>
+                <strong><%= complaint.title %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Category</span>
+                <strong>
+                    <%= complaint.category_name || 'Not specified' %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Location</span>
+                <strong><%= complaint.location %></strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Priority</span>
+                <strong><%= capitalize(complaint.priority) %></strong>
+            </div>
+
+        </div>
+
+        <div class="description-block">
+            <h3>Description</h3>
+            <p><%- nl2br(complaint.description) %></p>
+        </div>
+
+    </section>
+
+    <!-- Assignment form -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <div>
+                <h2>Department Assignment</h2>
+                <p>Select the department responsible for handling this complaint.</p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="<%= appUrl %>/ward/assign-complaint.php?id=<%= complaint.id %>"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<%= csrfToken() %>"
+            >
+
+            <div class="form-group">
+
+                <label for="department_id">
+                    Select Department <span class="required">*</span>
+                </label>
+
+                <select
+                    name="department_id"
+                    id="department_id"
+                    class="form-control"
+                    required
+                >
+
+                    <option value="">Choose a department</option>
+
+                    <% departments.forEach(function(department) { %>
+
+                        <option
+                            value="<%= department.id %>"
+                            <%= Number(selectedDepartment) === Number(department.id) ? 'selected' : '' %>
+                        >
+                            <%= department.department_name %>
+                        </option>
+
+                    <% }); %>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="assigned_to">
+                    Assign to Staff Member
+                </label>
+
+                <select
+                    name="assigned_to"
+                    id="assigned_to"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        Leave unassigned for department
+                    </option>
+
+                    <% if (staffMembers && staffMembers.length > 0) { %>
+                        <% staffMembers.forEach(function(staff) { %>
+
+                            <option
+                                value="<%= staff.id %>"
+                                <%= Number(selectedStaff) === Number(staff.id) ? 'selected' : '' %>
+                            >
+                                <%= staff.full_name %>
+                            </option>
+
+                        <% }); %>
+                    <% } %>
+
+                </select>
+
+                <small class="form-hint">
+                    You may forward the complaint to the department without selecting an individual staff member.
+                </small>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="assignment_note">
+                    Assignment Note
+                </label>
+
+                <textarea
+                    name="assignment_note"
+                    id="assignment_note"
+                    class="form-control"
+                    rows="4"
+                    maxlength="1000"
+                    placeholder="Add instructions or relevant information for the department..."
+                ><%= assignmentNote || '' %></textarea>
+
+            </div>
+
+            <div class="form-actions">
+
+                <a
+                    href="<%= appUrl %>/ward/complaint-details.php?id=<%= complaint.id %>"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Forward Complaint
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+<%- include('../partials/footer') %>

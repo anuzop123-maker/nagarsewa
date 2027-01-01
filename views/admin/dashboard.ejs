@@ -1,0 +1,296 @@
+<%- include('../partials/header') %>
+
+<div class="page-heading">
+    <div>
+        <h2>Welcome to NagarSewa</h2>
+        <p>Monitor municipal complaints and service activities across Godawari Municipality.</p>
+    </div>
+
+    <a href="<%= appUrl %>/admin/reports.php" class="btn btn-primary">
+        View Reports
+    </a>
+</div>
+
+<!-- Complaint statistics -->
+<div class="section-heading">
+    <div>
+        <h3>Complaint Overview</h3>
+        <p>Current complaint statistics across all 14 wards.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-label">Total Complaints</span>
+        <strong class="stat-value">
+            <%= Number(stats.total_complaints || 0).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">All registered complaints</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Awaiting Review</span>
+        <strong class="stat-value">
+            <%= Number(stats.submitted_complaints || 0).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">Newly submitted complaints</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">In Progress</span>
+        <strong class="stat-value">
+            <%= (Number(stats.assigned_complaints || 0) + Number(stats.in_progress_complaints || 0)).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">Assigned or being addressed</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Resolved</span>
+        <strong class="stat-value">
+            <%= (Number(stats.resolved_complaints || 0) + Number(stats.closed_complaints || 0)).toLocaleString('en-US') %>
+        </strong>
+        <span class="stat-description">Resolved and closed complaints</span>
+    </div>
+
+</div>
+
+<!-- Additional overview -->
+<div class="dashboard-grid">
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h3>Complaint Status</h3>
+                <span class="form-help">Breakdown by current workflow stage</span>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span class="detail-label">Submitted</span>
+                <strong class="detail-value">
+                    <%= Number(stats.submitted_complaints || 0) %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Under Review</span>
+                <strong class="detail-value">
+                    <%= Number(stats.under_review_complaints || 0) %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Assigned</span>
+                <strong class="detail-value">
+                    <%= Number(stats.assigned_complaints || 0) %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">In Progress</span>
+                <strong class="detail-value">
+                    <%= Number(stats.in_progress_complaints || 0) %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Resolved</span>
+                <strong class="detail-value">
+                    <%= Number(stats.resolved_complaints || 0) %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Closed</span>
+                <strong class="detail-value">
+                    <%= Number(stats.closed_complaints || 0) %>
+                </strong>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <h3>Municipality Overview</h3>
+                <span class="form-help">Registered users and monthly activity</span>
+            </div>
+        </div>
+
+        <div class="detail-grid">
+
+            <div class="detail-item">
+                <span class="detail-label">Total Users</span>
+                <strong class="detail-value">
+                    <%= Number(userStats.total_users || 0).toLocaleString('en-US') %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Registered Citizens</span>
+                <strong class="detail-value">
+                    <%= Number(userStats.citizens || 0).toLocaleString('en-US') %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Ward Officers</span>
+                <strong class="detail-value">
+                    <%= Number(userStats.ward_officers || 0).toLocaleString('en-US') %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Department Staff</span>
+                <strong class="detail-value">
+                    <%= Number(userStats.department_staff || 0).toLocaleString('en-US') %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">This Month</span>
+                <strong class="detail-value">
+                    <%= Number(monthlyComplaints || 0).toLocaleString('en-US') %>
+                </strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Municipal Wards</span>
+                <strong class="detail-value">14</strong>
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+<!-- Quick actions -->
+<div class="section-heading">
+    <div>
+        <h3>Quick Actions</h3>
+        <p>Frequently used administration functions.</p>
+    </div>
+</div>
+
+<div class="grid-3">
+
+    <a href="<%= appUrl %>/admin/users.php" class="card">
+        <h3>Manage Users</h3>
+        <p class="form-help">View and manage municipal system accounts.</p>
+        <span class="btn btn-secondary btn-sm">Open User Management</span>
+    </a>
+
+    <a href="<%= appUrl %>/admin/complaints.php" class="card">
+        <h3>Manage Complaints</h3>
+        <p class="form-help">Review complaints submitted across all wards.</p>
+        <span class="btn btn-secondary btn-sm">View Complaints</span>
+    </a>
+
+    <a href="<%= appUrl %>/admin/audit-logs.php" class="card">
+        <h3>Audit Logs</h3>
+        <p class="form-help">Review administrative actions and system activity.</p>
+        <span class="btn btn-secondary btn-sm">View Audit Logs</span>
+    </a>
+
+</div>
+
+<!-- Recent complaints -->
+<div class="section-heading">
+    <div>
+        <h3>Recent Complaints</h3>
+        <p>The latest complaints registered in NagarSewa.</p>
+    </div>
+
+    <a href="<%= appUrl %>/admin/complaints.php" class="btn btn-secondary btn-sm">
+        View All Complaints
+    </a>
+</div>
+
+<div class="table-container">
+
+    <table>
+        <thead>
+            <tr>
+                <th>Complaint Number</th>
+                <th>Title</th>
+                <th>Citizen</th>
+                <th>Ward</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        <% if (recentComplaints.length > 0) { %>
+
+            <% recentComplaints.forEach(function (complaint) { %>
+                <% const statusClass = 'status-' + sanitizeStatusClass(String(complaint.status || '').toLowerCase().replace(/ /g, '_')); %>
+
+                <tr>
+                    <td>
+                        <strong>
+                            <%= complaint.complaint_number %>
+                        </strong>
+                    </td>
+
+                    <td>
+                        <%= complaint.title %>
+                    </td>
+
+                    <td>
+                        <%= complaint.citizen_name || 'Unknown' %>
+                    </td>
+
+                    <td>
+                        Ward <%= Number(complaint.ward_id) %>
+                    </td>
+
+                    <td>
+                        <%= capitalize(complaint.priority) %>
+                    </td>
+
+                    <td>
+                        <span class="status-badge <%= statusClass %>">
+                            <%= statusLabel(complaint.status) %>
+                        </span>
+                    </td>
+
+                    <td>
+                        <%= formatDateShort(complaint.created_at) %>
+                    </td>
+
+                    <td>
+                        <a
+                            href="<%= appUrl %>/admin/complaint-details.php?id=<%= Number(complaint.id) %>"
+                            class="btn btn-secondary btn-sm"
+                        >
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+            <% }); %>
+
+        <% } else { %>
+
+            <tr>
+                <td colspan="8" class="table-empty">
+                    No complaints have been submitted yet.
+                </td>
+            </tr>
+
+        <% } %>
+
+        </tbody>
+    </table>
+
+</div>
+
+<%- include('../partials/footer') %>

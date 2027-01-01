@@ -1,0 +1,275 @@
+<%- include('../partials/header') %>
+
+<section class="content-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Complaint Information</h2>
+            <p>
+                Complaint number:
+                <strong><%= complaint.complaint_number %></strong>
+            </p>
+        </div>
+
+        <a href="complaints.php" class="btn btn-secondary">
+            Back to Complaints
+        </a>
+    </div>
+
+    <div class="detail-grid">
+
+        <div class="card">
+
+            <h3>Complaint Details</h3>
+
+            <p>
+                <strong>Title:</strong>
+                <%= complaint.title %>
+            </p>
+
+            <p>
+                <strong>Category:</strong>
+                <%= complaint.category_name %>
+            </p>
+
+            <p>
+                <strong>Description:</strong><br>
+                <%- nl2br(complaint.description) %>
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                <%= complaint.location %>
+            </p>
+
+            <p>
+                <strong>Ward:</strong>
+                Ward <%= Number(complaint.ward_number) %> - <%= complaint.ward_name %>
+            </p>
+
+            <p>
+                <strong>Priority:</strong>
+                <%= capitalize(complaint.priority) %>
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                <span class="status-badge status-<%= sanitizeStatusClass(complaint.status) %>">
+                    <%= statusLabel(complaint.status) %>
+                </span>
+            </p>
+
+            <p>
+                <strong>Submitted:</strong>
+                <%= formatDateTime(complaint.created_at) %>
+            </p>
+
+            <% if (complaint.image_path) { %>
+                <p>
+                    <strong>Attached Image:</strong>
+                </p>
+
+                <a
+                    href="<%= appUrl %>/<%= String(complaint.image_path).replace(/^\/+/, '') %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    View Complaint Image
+                </a>
+            <% } %>
+
+        </div>
+
+        <div class="card">
+
+            <h3>Citizen Information</h3>
+
+            <p>
+                <strong>Name:</strong>
+                <%= complaint.citizen_name %>
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <%= complaint.citizen_email %>
+            </p>
+
+            <p>
+                <strong>Phone:</strong>
+                <%= complaint.citizen_phone %>
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="content-section">
+
+    <div class="section-heading">
+        <h2>Department Assignment History</h2>
+    </div>
+
+    <% if (assignments.length > 0) { %>
+
+        <div class="table-responsive">
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Assigned Staff</th>
+                        <th>Assigned By</th>
+                        <th>Assignment Note</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% assignments.forEach(function (assignment) { %>
+
+                        <tr>
+                            <td>
+                                <%= assignment.department_name %>
+                            </td>
+
+                            <td>
+                                <%= assignment.assigned_staff || 'Not assigned yet' %>
+                            </td>
+
+                            <td>
+                                <%= assignment.assigning_user || 'Unavailable' %>
+                            </td>
+
+                            <td>
+                                <%= assignment.assignment_note || 'No note' %>
+                            </td>
+
+                            <td>
+                                <%= formatDateTime(assignment.assigned_at) %>
+                            </td>
+                        </tr>
+
+                    <% }); %>
+
+                </tbody>
+
+            </table>
+        </div>
+
+    <% } else { %>
+
+        <div class="empty-state">
+            <p>This complaint has not been assigned to a department yet.</p>
+        </div>
+
+    <% } %>
+
+</section>
+
+<section class="content-section">
+
+    <div class="section-heading">
+        <h2>Complaint Progress Timeline</h2>
+    </div>
+
+    <% if (updates.length > 0) { %>
+
+        <div class="timeline">
+
+            <% updates.forEach(function (update) { %>
+
+                <div class="timeline-item">
+
+                    <div class="timeline-content">
+
+                        <h3>
+                            <%= update.new_status ? statusLabel(update.new_status) : 'Update' %>
+                        </h3>
+
+                        <p>
+                            <%= update.update_message || 'No additional message.' %>
+                        </p>
+
+                        <small>
+                            Updated by:
+                            <%= update.updated_by || 'Unknown' %>
+                        </small>
+
+                        <br>
+
+                        <small>
+                            <%= formatDateTime(update.created_at) %>
+                        </small>
+
+                        <% if (update.image_path) { %>
+                            <p>
+                                <a
+                                    href="<%= appUrl %>/<%= String(update.image_path).replace(/^\/+/, '') %>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    View Progress Image
+                                </a>
+                            </p>
+                        <% } %>
+
+                    </div>
+
+                </div>
+
+            <% }); %>
+
+        </div>
+
+    <% } else { %>
+
+        <div class="empty-state">
+            <p>No progress updates have been recorded.</p>
+        </div>
+
+    <% } %>
+
+</section>
+
+<section class="content-section">
+
+    <div class="section-heading">
+        <h2>Citizen Feedback</h2>
+    </div>
+
+    <% if (feedback) { %>
+
+        <div class="card">
+
+            <p>
+                <strong>Rating:</strong>
+                <%= Number(feedback.rating) %> / 5
+            </p>
+
+            <p>
+                <strong>Comment:</strong>
+                <%= feedback.comment ? feedback.comment : 'No comment provided.' %>
+            </p>
+
+            <p>
+                <strong>Submitted:</strong>
+                <%= formatDateTime(feedback.created_at) %>
+            </p>
+
+        </div>
+
+    <% } else { %>
+
+        <div class="empty-state">
+            <p>No citizen feedback has been submitted yet.</p>
+        </div>
+
+    <% } %>
+
+</section>
+
+<%- include('../partials/footer') %>

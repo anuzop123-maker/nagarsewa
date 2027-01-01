@@ -1,0 +1,274 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Department Management</span>
+        <h1>Department Complaints</h1>
+        <p class="muted">
+            Manage complaints handled by
+            <%= department.department_name %>.
+        </p>
+    </div>
+</div>
+
+<!-- Department statistics -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-label">Total Complaints</span>
+        <strong class="stat-value">
+            <%= Number(stats.total_complaints || 0) %>
+        </strong>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Available to Claim</span>
+        <strong class="stat-value">
+            <%= Number(stats.available_count || 0) %>
+        </strong>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">In Progress</span>
+        <strong class="stat-value">
+            <%= Number(stats.progress_count || 0) %>
+        </strong>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Resolved</span>
+        <strong class="stat-value">
+            <%= Number(stats.resolved_count || 0) %>
+        </strong>
+    </div>
+
+</div>
+
+<!-- Search and filters -->
+
+<div class="card">
+
+    <div class="section-heading">
+        <h2>Search and Filter</h2>
+    </div>
+
+    <form method="GET" action="<%= appUrl %>/department/complaints.php" class="filter-form">
+
+        <div class="form-group">
+
+            <label for="search">Search Complaints</label>
+
+            <input
+                type="text"
+                id="search"
+                name="search"
+                placeholder="Complaint number, title, location or citizen"
+                value="<%= search || '' %>"
+                maxlength="100"
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="status">Complaint Status</label>
+
+            <select name="status" id="status">
+
+                <option value="">All Statuses</option>
+
+                <% allowedStatuses.forEach(function(item) { %>
+
+                    <option
+                        value="<%= item %>"
+                        <%= status === item ? 'selected' : '' %>
+                    >
+                        <%= statusLabel(item) %>
+                    </option>
+
+                <% }); %>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="assignment">Assignment</label>
+
+            <select name="assignment" id="assignment">
+
+                <option value="">All Assignments</option>
+
+                <option
+                    value="available"
+                    <%= assignmentFilter === 'available' ? 'selected' : '' %>
+                >
+                    Available to Claim
+                </option>
+
+                <option
+                    value="mine"
+                    <%= assignmentFilter === 'mine' ? 'selected' : '' %>
+                >
+                    Assigned to Me
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn btn-primary">
+                Apply Filters
+            </button>
+
+            <a href="<%= appUrl %>/department/complaints.php" class="btn btn-secondary">
+                Clear Filters
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Complaint records -->
+
+<div class="card">
+
+    <div class="section-heading">
+
+        <div>
+            <h2>Complaint Records</h2>
+            <p class="muted">
+                Complaints currently available to your department.
+            </p>
+        </div>
+
+        <span class="muted">
+            <%= (complaints || []).length %> complaint(s)
+        </span>
+
+    </div>
+
+    <% if (!complaints || complaints.length === 0) { %>
+
+        <div class="empty-state">
+            <h3>No complaints found</h3>
+
+            <p>
+                There are no complaints matching your current search or filters.
+            </p>
+        </div>
+
+    <% } else { %>
+
+        <div class="table-responsive">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Complaint No.</th>
+                        <th>Complaint Details</th>
+                        <th>Citizen</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assignment</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% complaints.forEach(function(complaint) { %>
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    <%= complaint.complaint_number %>
+                                </strong>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    <%= complaint.title %>
+                                </strong>
+
+                                <div class="muted">
+                                    <%= complaint.location %>
+                                </div>
+                            </td>
+
+                            <td>
+                                <%= complaint.citizen_name %>
+                            </td>
+
+                            <td>
+                                <%= complaint.category_name || 'Uncategorized' %>
+                            </td>
+
+                            <td>
+                                <span class="priority-<%= complaint.priority %>">
+                                    <%= capitalize(complaint.priority) %>
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="status status-<%= sanitizeStatusClass(complaint.status) %>">
+                                    <%= statusLabel(complaint.status) %>
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <% if (complaint.assigned_to === null || complaint.assigned_to === undefined) { %>
+
+                                    <span class="muted">
+                                        Available to claim
+                                    </span>
+
+                                <% } else { %>
+
+                                    <span>
+                                        <%= complaint.assigned_staff || 'Assigned to you' %>
+                                    </span>
+
+                                <% } %>
+
+                            </td>
+
+                            <td>
+                                <%= formatDateYmd(complaint.created_at) %>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="<%= appUrl %>/department/complaint-details.php?id=<%= complaint.id %>"
+                                    class="btn btn-sm btn-primary"
+                                >
+                                    View
+                                </a>
+                            </td>
+
+                        </tr>
+
+                    <% }); %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    <% } %>
+
+</div>
+
+<%- include('../partials/footer') %>
