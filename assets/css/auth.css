@@ -1,0 +1,377 @@
+/* =====================================================
+   NagarSewa - Authentication Styles
+   Godawari Municipality, Nepal
+===================================================== */
+
+:root {
+    --navy: #153451;
+    --navy-dark: #10283f;
+    --blue: #245d87;
+    --green: #21845b;
+    --background: #f3f6f9;
+    --white: #ffffff;
+    --text: #263746;
+    --muted: #718096;
+    --border: #dce4ec;
+    --danger: #b42318;
+    --danger-bg: #fff1f0;
+    --radius: 12px;
+    --shadow: 0 12px 35px rgba(16, 40, 63, 0.10);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--background);
+}
+
+.auth-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+}
+
+.auth-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 1120px;
+    min-height: 650px;
+    overflow: hidden;
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+}
+
+/* =====================================================
+   BRAND PANEL
+===================================================== */
+
+.auth-brand-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 65px;
+    overflow: hidden;
+    color: var(--white);
+    background:
+        linear-gradient(
+            145deg,
+            rgba(16, 40, 63, 0.98),
+            rgba(36, 93, 135, 0.96)
+        );
+}
+
+.auth-brand-panel::before {
+    content: "";
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    right: -170px;
+    top: -170px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+}
+
+.auth-brand-panel::after {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    left: -140px;
+    bottom: -150px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 50%;
+}
+
+.brand-content,
+.brand-footer {
+    position: relative;
+    z-index: 1;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 28px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand-label {
+    margin-bottom: 12px;
+    color: #b9d6e8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.brand-content h1 {
+    margin-bottom: 20px;
+    font-size: 43px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+}
+
+.brand-description {
+    max-width: 390px;
+    color: #e1ebf3;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.brand-location {
+    margin-top: 30px;
+    color: #b9d6e8;
+    font-size: 13px;
+}
+
+.brand-footer {
+    position: absolute;
+    bottom: 30px;
+    left: 65px;
+    color: #c4d8e7;
+    font-size: 12px;
+}
+
+/* =====================================================
+   FORM PANEL
+===================================================== */
+
+.auth-form-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 55px;
+    background: var(--white);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 390px;
+}
+
+.mobile-brand {
+    display: none;
+}
+
+.form-heading {
+    margin-bottom: 32px;
+}
+
+.form-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.form-heading h2 {
+    margin-bottom: 11px;
+    color: var(--navy);
+    font-size: 28px;
+    line-height: 1.3;
+}
+
+.form-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* =====================================================
+   FORM ELEMENTS
+===================================================== */
+
+.form-group {
+    margin-bottom: 21px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #34495e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-group input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input::placeholder {
+    color: #a0acb8;
+}
+
+.form-group input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(36, 93, 135, 0.10);
+}
+
+/* =====================================================
+   LOGIN BUTTON
+===================================================== */
+
+.btn-login {
+    width: 100%;
+    min-height: 49px;
+    margin-top: 7px;
+    border: none;
+    border-radius: 7px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.btn-login:hover {
+    background: var(--blue);
+}
+
+.btn-login:active {
+    transform: translateY(1px);
+}
+
+/* =====================================================
+   ALERTS
+===================================================== */
+
+.alert {
+    margin-bottom: 22px;
+    padding: 13px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.alert-error {
+    border: 1px solid #f2c4c0;
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* =====================================================
+   FOOTER AND NOTES
+===================================================== */
+
+.login-note {
+    margin-top: 24px;
+    padding: 15px;
+    border-left: 3px solid var(--green);
+    background: #f3f8f5;
+    color: #607568;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.form-footer {
+    margin-top: 35px;
+    color: #8b98a5;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 850px) {
+
+    .auth-page {
+        padding: 20px;
+    }
+
+    .auth-container {
+        max-width: 650px;
+        min-height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .auth-brand-panel {
+        display: none;
+    }
+
+    .auth-form-panel {
+        padding: 55px 40px;
+    }
+
+    .mobile-brand {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        margin-bottom: 35px;
+        text-align: center;
+    }
+
+    .mobile-brand .brand-logo {
+        margin-bottom: 13px;
+        background: var(--navy);
+        color: var(--white);
+    }
+
+    .mobile-brand h2 {
+        color: var(--navy);
+        font-size: 24px;
+    }
+
+    .mobile-brand p {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .auth-page {
+        padding: 0;
+        background: var(--white);
+    }
+
+    .auth-container {
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .auth-form-panel {
+        padding: 35px 24px;
+    }
+
+    .form-heading h2 {
+        font-size: 25px;
+    }
+
+    .form-footer {
+        margin-top: 28px;
+    }
+}
